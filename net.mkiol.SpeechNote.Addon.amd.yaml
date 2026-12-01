@@ -195,6 +195,12 @@ modules:
             for f in $(find . -name "*.a"); do
               rm -f "$f"
             done
+          - |
+            set -e
+            sp_dir="/app/extra/site-packages"
+            rm -rf "${sp_dir}/triton"
+            mkdir -p "${sp_dir}/triton"
+            echo "raise ImportError('Triton disabled to avoid LLVM collision with Mesa')" > "${sp_dir}/triton/__init__.py"
 
   - name: metadata
     buildsystem: simple
