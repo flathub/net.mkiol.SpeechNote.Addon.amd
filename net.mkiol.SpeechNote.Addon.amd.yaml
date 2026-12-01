@@ -109,8 +109,8 @@ modules:
     build-commands:
       - install -Dm755 apply_extra ${FLATPAK_DEST}/bin/apply_extra
       - install -Dm755 /usr/bin/ar ${FLATPAK_DEST}/bin/ar
-      - install -Dm644 /usr/lib/x86_64-linux-gnu/libsframe.so.3 ${FLATPAK_DEST}/lib/libsframe.so.3
-      - install -Dm644 /usr/lib/x86_64-linux-gnu/libbfd-2.46.so ${FLATPAK_DEST}/lib/libbfd-2.46.so
+      - for f in /usr/lib/x86_64-linux-gnu/libsframe*; do install -Dm644 "$f" ${FLATPAK_DEST}/lib/; done
+      - for f in /usr/lib/x86_64-linux-gnu/libbfd*; do install -Dm644 "$f" ${FLATPAK_DEST}/lib/; done
     sources:
       - type: script
         dest-filename: apply_extra
