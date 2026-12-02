@@ -87,10 +87,15 @@ modules:
         done
     sources:
       - type: extra-data
-        url: https://download-r2.pytorch.org/whl/rocm7.2/torch-2.12.0%2Brocm7.2-cp313-cp313-manylinux_2_28_x86_64.whl
-        sha256: 58c07e4cc60c1c47d96bbffb9222f47c1090fc5dea8d9418146d2508a87b785e
+        # Due to huge size of torch-rocm package (7GB), it is not possible to download it direcly from pytorch.org.
+        # To overcome this problem, download much reduced in size package from https://github.com/mkiol/dsnote.
+        # url: https://download-r2.pytorch.org/whl/rocm7.2/torch-2.12.0%2Brocm7.2-cp313-cp313-manylinux_2_28_x86_64.whl
+        # sha256: 58c07e4cc60c1c47d96bbffb9222f47c1090fc5dea8d9418146d2508a87b785e
+        # size: 6177018819
+        url: https://github.com/mkiol/dsnote/releases/download/b4.9.1-1/torch-2.12.0+rocm7.2-cp313-cp313-manylinux_2_28_x86_64.whl
+        sha256: b1fff50fdcf6f2016372c92859c36c7f17d0519380534aad40ae970f2020786e
         filename: torch.whl
-        size: 6177018819
+        size: 1790918560
       - type: extra-data
         url: https://download-r2.pytorch.org/whl/rocm7.2/torchaudio-2.11.0%2Brocm7.2-cp313-cp313-manylinux_2_28_x86_64.whl
         sha256: 9228e1c534d04d80fa7b46205f448da947fd06f5573ba8602f041b504edb3596
@@ -109,8 +114,8 @@ modules:
     build-commands:
       - install -Dm755 apply_extra ${FLATPAK_DEST}/bin/apply_extra
       - install -Dm755 /usr/bin/ar ${FLATPAK_DEST}/bin/ar
-      - install -Dm644 /usr/lib/x86_64-linux-gnu/libsframe.so.3 ${FLATPAK_DEST}/lib/libsframe.so.3
-      - install -Dm644 /usr/lib/x86_64-linux-gnu/libbfd-2.46.so ${FLATPAK_DEST}/lib/libbfd-2.46.so
+      - for f in /usr/lib/x86_64-linux-gnu/libsframe*; do install -Dm644 "$f" ${FLATPAK_DEST}/lib/; done
+      - for f in /usr/lib/x86_64-linux-gnu/libbfd*; do install -Dm644 "$f" ${FLATPAK_DEST}/lib/; done
     sources:
       - type: script
         dest-filename: apply_extra
@@ -195,6 +200,12 @@ modules:
             for f in $(find . -name "*.a"); do
               rm -f "$f"
             done
+          - |
+            set -e
+            sp_dir="/app/extra/site-packages"
+            rm -rf "${sp_dir}/triton"
+            mkdir -p "${sp_dir}/triton"
+            echo "raise ImportError('Triton disabled to avoid LLVM collision with Mesa')" > "${sp_dir}/triton/__init__.py"
 
   - name: metadata
     buildsystem: simple
